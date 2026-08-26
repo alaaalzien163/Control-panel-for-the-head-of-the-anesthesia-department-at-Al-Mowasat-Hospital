@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import axios from 'axios';
+import api from '../../../services/api';
+import { formatDate, formatTime } from '../../../utils/date';
 import { Search, Filter, MapPin, Loader2, ArrowLeftRight } from 'lucide-react';
 
 const ShiftAttendanceTable = () => {
@@ -11,14 +12,8 @@ const ShiftAttendanceTable = () => {
 
     useEffect(() => {
         const fetchShifts = async () => {
-            const token = localStorage.getItem('adminToken');
             try {
-                const response = await axios.get('https://anesthesia-gate.com/api/student/show/shift', {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/json'
-                    }
-                });
+                const response = await api.get('/student/show/shift');
                 
                 // جلب مصفوفة البيانات من الـ API
                 const shiftData = response.data.data || [];
@@ -32,26 +27,6 @@ const ShiftAttendanceTable = () => {
 
         fetchShifts();
     }, []);
-
-    // دالة مساعدة لتنسيق الوقت القادم من السيرفر (ISO string) ليصبح بصيغة مقروءة ص/م
-    const formatTime = (isoString) => {
-        try {
-            const date = new Date(isoString);
-            return date.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true });
-        } catch {
-            return t('shifts.default_location');
-        }
-    };
-
-    // دالة مساعدة لتنسيق التاريخ لهيدر الجدول بناءً على أول سجل متاح
-    const formatDateHeader = (isoString) => {
-        try {
-            const date = new Date(isoString);
-            return date.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-        } catch {
-            return t('shifts.today_records');
-        }
-    };
 
     // فلترة الطلاب محلياً عند الكتابة في خانة البحث
     const filteredAttendances = attendances.filter(item => {
@@ -75,7 +50,7 @@ const ShiftAttendanceTable = () => {
                 <div>
                     <h3 className="text-[#3D4B63] dark:text-gray-100 font-bold text-sm">{t('shifts.daily_attendance')}</h3>
                     <p className="text-gray-400 dark:text-gray-500 text-[10px]">
-                        {attendances.length > 0 ? formatDateHeader(attendances[0].created_at) : t('shifts.loading_records')}
+                        {attendances.length > 0 ? formatDate(attendances[0].created_at, i18n.language, { preset: 'weekday', fallback: t('shifts.today_records') }) : t('shifts.loading_records')}
                     </p>
                 </div>
                 <div className="flex gap-2">
@@ -163,7 +138,7 @@ const ShiftAttendanceTable = () => {
                                     <td className="p-4 text-center text-xs font-bold text-[#3A7057] dark:text-green-400">
                                         <div className="flex items-center justify-center gap-1 font-mono">
                                             <MapPin size={12} className="text-[#3A7057] dark:text-green-400" /> 
-                                            {formatTime(item.created_at)}
+                                            {formatTime(item.created_at, i18n.language, { fallback: t('students.unspecified') })}
                                         </div>
                                     </td>
 

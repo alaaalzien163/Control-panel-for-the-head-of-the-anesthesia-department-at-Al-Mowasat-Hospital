@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
+import api from '../../../services/api';
 import { useTranslation } from 'react-i18next';
 import { Loader2, UserCheck, User } from 'lucide-react';
 import BackButton from '../../../components/ui/BackButton';
+import Table from '../../../components/ui/Table';
 
 const StudentManagementTable = () => {
     const { t, i18n } = useTranslation();
@@ -16,11 +17,8 @@ const StudentManagementTable = () => {
     };
 
     const fetchPendingStudents = useCallback(async () => {
-        const token = localStorage.getItem('adminToken');
         try {
-            const response = await axios.get('https://anesthesia-gate.com/api/students/pending', {
-                headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
-            });
+            const response = await api.get('/students/pending');
 
             // دعم أشكال استجابة متعددة (data.data / data / مصفوفة مباشرة)
             const pendingData = response.data?.data?.data || response.data?.data || response.data;
@@ -50,15 +48,12 @@ const StudentManagementTable = () => {
 
     const handleUpdateStatus = async (studentId, studentUserId, statusValue) => {
         setLoadingId(studentUserId);
-        const token = localStorage.getItem('adminToken');
         try {
-            const response = await axios.put(
-                `https://anesthesia-gate.com/api/update/account/student/${studentUserId}/status`,
+            const response = await api.put(
+                `/update/account/student/${studentUserId}/status`,
                 { status: statusValue === 1 ? "Active" : String(statusValue) },
                 {
                     headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/json',
                         'Content-Type': 'application/json'
                     }
                 }
@@ -83,6 +78,13 @@ const StudentManagementTable = () => {
         }
     };
 
+    const columns = [
+        { header: t('students.student') },
+        { header: t('students.year_stage'), align: 'center' },
+        { header: t('students.start_date'), align: 'center' },
+        { header: t('students.actions'), align: 'center' },
+    ];
+
     return (
         <>
             <BackButton to="/students/overview" className="mb-3" />
@@ -93,78 +95,59 @@ const StudentManagementTable = () => {
                     <h2 className="text-sm font-bold text-[#3D4B63] dark:text-gray-100">{t('students.manage_title')}</h2>
                 </div>
 
-                <table className="w-full text-right border-collapse">
-                    <thead className="bg-[#F8FAF9] dark:bg-gray-700/30">
-                        <tr>
-                            <th className="p-3 text-gray-400 dark:text-gray-500 font-medium text-xs">{t('students.student')}</th>
-                            <th className="p-3 text-gray-400 dark:text-gray-500 font-medium text-xs text-center">{t('students.year_stage')}</th>
-                            <th className="p-3 text-gray-400 dark:text-gray-500 font-medium text-xs text-center">{t('students.start_date')}</th>
-                            <th className="p-3 text-gray-400 dark:text-gray-500 font-medium text-xs text-center">{t('students.actions')}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {isPendingLoading ? (
-                            <tr>
-                                <td colSpan="4" className="p-8 text-center">
-                                    <div className="flex justify-center items-center gap-2 text-gray-400 dark:text-gray-500 text-xs">
-                                        <Loader2 className="animate-spin text-[#3A7057] dark:text-green-400" size={18} />
-                                        {t('students.loading_requests')}
+                <Table
+                    columns={columns}
+                    rows={pendingRequests}
+                    rowKey={(req) => req.id}
+                    loading={isPendingLoading}
+                    loadingMessage={t('students.loading_requests')}
+                    emptyMessage={t('students.no_pending')}
+                    headerTint="light"
+                    stickyHeader={false}
+                    renderCells={(req) => (
+                        <>
+                            <td className="p-3">
+                                <div className="flex items-center gap-2">
+                                    {req.photo ? (
+                                        <img src={req.photo} className="w-8 h-8 rounded-full object-cover" alt="" />
+                                    ) : (
+                                        <div className="w-8 h-8 rounded-full bg-[#E9F3ED] dark:bg-green-900/30 flex items-center justify-center">
+                                            <User size={14} className="text-[#5D8E74] dark:text-green-400" />
+                                        </div>
+                                    )}
+                                    <div className="flex flex-col">
+                                        <span className="text-[#3D4B63] dark:text-gray-100 font-bold text-xs">
+                                            {req.Full_name || t('students.student_number', { id: req.user_id })}
+                                        </span>
+                                        {req.Full_name && (
+                                            <span className="text-gray-400 dark:text-gray-500 text-[10px] font-mono">
+                                                {t('students.student_number', { id: req.user_id })}
+                                            </span>
+                                        )}
                                     </div>
-                                </td>
-                            </tr>
-                        ) : pendingRequests.length === 0 ? (
-                            <tr>
-                                <td colSpan="4" className="p-8 text-center text-gray-400 dark:text-gray-500 text-xs font-medium">
-                                    {t('students.no_pending')}
-                                </td>
-                            </tr>
-                        ) : (
-                            pendingRequests.map((req) => (
-                                <tr key={req.id} className="border-b border-gray-50 dark:border-gray-700 hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
-                                    <td className="p-3">
-                                        <div className="flex items-center gap-2">
-                                            {req.photo ? (
-                                                <img src={req.photo} className="w-8 h-8 rounded-full object-cover" alt="" />
-                                            ) : (
-                                                <div className="w-8 h-8 rounded-full bg-[#E9F3ED] dark:bg-green-900/30 flex items-center justify-center">
-                                                    <User size={14} className="text-[#5D8E74] dark:text-green-400" />
-                                                </div>
-                                            )}
-                                            <div className="flex flex-col">
-                                                <span className="text-[#3D4B63] dark:text-gray-100 font-bold text-xs">
-                                                    {req.Full_name || t('students.student_number', { id: req.user_id })}
-                                                </span>
-                                                {req.Full_name && (
-                                                    <span className="text-gray-400 dark:text-gray-500 text-[10px] font-mono">
-                                                        {t('students.student_number', { id: req.user_id })}
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td className="p-3 text-center">
-                                        <span className="bg-[#E9F3ED] dark:bg-green-900/30 text-[#5D8E74] dark:text-green-400 px-3 py-1 rounded-md text-[10px] font-bold">{t('students.status_continuing')}</span>
-                                    </td>
-                                    <td className="p-3 text-center text-gray-400 dark:text-gray-500 text-[10px] font-mono">{req.startStudyDate}</td>
-                                    <td className="p-3">
-                                        <div className="flex justify-center gap-2">
-                                            {loadingId === req.user_id ? (
-                                                <Loader2 className="animate-spin text-emerald-600 dark:text-green-400" size={16} />
-                                            ) : (
-                                                <button
-                                                    onClick={() => handleUpdateStatus(req.id, req.user_id, 1)}
-                                                    className="bg-[#3A7057] dark:bg-green-600 text-white px-3 py-1 rounded-md text-[10px] font-bold hover:opacity-90 transition-opacity"
-                                                >
-                                                    {t('students.accept')}
-                                                </button>
-                                            )}
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
+                                </div>
+                            </td>
+                            <td className="p-3 text-center">
+                                <span className="bg-[#E9F3ED] dark:bg-green-900/30 text-[#5D8E74] dark:text-green-400 px-3 py-1 rounded-md text-[10px] font-bold">{t('students.status_continuing')}</span>
+                            </td>
+                            <td className="p-3 text-center text-gray-400 dark:text-gray-500 text-[10px] font-mono">{req.startStudyDate}</td>
+                            <td className="p-3">
+                                <div className="flex justify-center gap-2">
+                                    {loadingId === req.user_id ? (
+                                        <Loader2 className="animate-spin text-emerald-600 dark:text-green-400" size={16} />
+                                    ) : (
+                                        <button
+                                            onClick={() => handleUpdateStatus(req.id, req.user_id, 1)}
+                                            className="bg-[#3A7057] dark:bg-green-600 text-white px-3 py-1 rounded-md text-[10px] font-bold hover:opacity-90 transition-opacity"
+                                        >
+                                            {t('students.accept')}
+                                        </button>
+                                    )}
+                                </div>
+                            </td>
+                        </>
+                    )}
+                />
             </div>
         </div>
         </>

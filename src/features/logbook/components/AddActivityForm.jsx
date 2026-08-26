@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Calendar, MapPin, PlusCircle, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import axios from 'axios';
+import api from '../../../services/api';
 import Input from '../../../components/ui/Input';
 import Button from '../../../components/ui/Button';
 
@@ -37,13 +37,11 @@ const AddActivityForm = () => {
         setLoading(true);
 
         try {
-            const response = await axios.post(
-                'https://anesthesia-gate.com/api/add/workshop',
+            const response = await api.post(
+                '/add/workshop',
                 formData,
                 {
                     headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/json',
                         'Content-Type': 'application/json'
                     }
                 }

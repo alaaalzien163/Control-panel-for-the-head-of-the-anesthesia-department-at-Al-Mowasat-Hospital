@@ -4,11 +4,14 @@ import './index.css'
 import App from './App.jsx'
 import './i18n.js'
 import { ThemeProvider } from './hooks/ThemeProvider'
+import ErrorBoundary from './components/ErrorBoundary'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ThemeProvider>
-      <App />
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
     </ThemeProvider>
   </StrictMode>,
 )

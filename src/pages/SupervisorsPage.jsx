@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import axios from 'axios';
+import api from '../services/api';
+import { formatDate } from '../utils/date';
 import { UserPlus, Search, MoreHorizontal, Users, Loader2 } from 'lucide-react';
 import BackButton from '../components/ui/BackButton';
 import AddSupervisorModal from '../features/supervisors/components/AddSupervisorModal';
-
-const BASE_URL = 'https://anesthesia-gate.com';
 
 const SupervisorsPage = () => {
     const { t, i18n } = useTranslation();
@@ -16,12 +15,9 @@ const SupervisorsPage = () => {
     const [searchTerm, setSearchTerm] = useState("");
 
     const fetchSupervisors = useCallback(async () => {
-        const token = localStorage.getItem('adminToken');
         setLoading(true);
         try {
-            const response = await axios.get(`${BASE_URL}/api/show/supervisore/account`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await api.get('/show/supervisore/account');
 
             // الوصول إلى المصفوفة بناءً على هيكلة الـ API الخاصة بك
             if (response.data && response.data.data && response.data.data.SuperVisoreAccount) {
@@ -134,7 +130,7 @@ const SupervisorsPage = () => {
                                             </span>
                                         </td> */}
                                         <td className="py-4 text-center text-gray-400 dark:text-gray-500 text-xs">
-                                            {new Date(s.created_at).toLocaleDateString(i18n.language === 'ar' ? 'ar-SA' : 'en-US')}
+                                            {formatDate(s.created_at, i18n.language, { preset: 'default', fallback: t('students.unspecified') })}
                                         </td>
                                         {/* <td className="py-4">
                                                 <button className="text-gray-300 hover:text-gray-600 transition-colors">

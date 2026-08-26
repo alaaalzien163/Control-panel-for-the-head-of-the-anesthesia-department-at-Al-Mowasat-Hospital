@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import axios from 'axios';
+import api from '../services/api';
 import { useNavigate } from 'react-router-dom';
 import { Send, Loader2, BarChart3 } from 'lucide-react';
 import BackButton from '../components/ui/BackButton';
@@ -16,25 +16,14 @@ const SurveysPage = () => {
 
     useEffect(() => {
         const fetchSurveys = async () => {
-            const token = localStorage.getItem('adminToken') || localStorage.getItem('token');
             try {
-                const response = await axios.get('https://anesthesia-gate.com/api/show/all/survy', {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/json'
-                    }
-                });
+                const response = await api.get('/show/all/survy');
                 if (Array.isArray(response.data.data)) {
-                    const locale = i18n.language === 'ar' ? 'ar-EG' : 'en-US';
                     const mapped = response.data.data.map((item) => ({
                         id: item.id,
                         title: item.title,
                         description: item.description,
-                        date: item.created_at
-                            ? new Date(item.created_at).toLocaleDateString(locale, {
-                                day: 'numeric', month: 'long', year: 'numeric'
-                            })
-                            : '',
+                        date: item.created_at,
                         audience: item.type === 'medical_state' ? t('surveys.student_audience') : t('surveys.supervisor_audience'),
                         progress: 0,
                         responses: t('surveys.responses_count', { current: 0, total: 0 }),
@@ -50,17 +39,14 @@ const SurveysPage = () => {
             }
         };
         fetchSurveys();
-    }, [t, i18n.language]);
+    }, [t]);
 
     // دالة تُستدعى عند إنشاء استطلاع جديد من الـ API
     const handleSurveyCreated = (newSurvey) => {
-        const locale = i18n.language === 'ar' ? 'ar-EG' : 'en-US';
         const formatted = {
             id: newSurvey.ID || newSurvey.id,
             title: newSurvey.title,
-            date: newSurvey.created_at
-                ? new Date(newSurvey.created_at).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
-                : '',
+            date: newSurvey.created_at,
             audience: newSurvey.type === 'medical_state' ? t('surveys.student_audience') : t('surveys.supervisor_audience'),
             progress: 0,
             responses: "0 من 0",

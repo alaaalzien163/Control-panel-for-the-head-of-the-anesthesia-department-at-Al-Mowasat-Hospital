@@ -11,10 +11,6 @@ const HodDashboard = () => {
                 <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-100">{t('dashboard.title')}</h1>
                 <p className="text-gray-600 dark:text-gray-400 mt-2">{t('dashboard.subtitle')}</p>
             </div>
-            {/* قسم الإحصائيات العلوي */}
-            {/* <StatsCards /> */}
-            {/* شريط البحث والفلاتر */}
-            {/* <FilterBar /> */}
             {/* جدول عرض الأنشطة والبيانات */}
             <ActivityTable />
         </div>

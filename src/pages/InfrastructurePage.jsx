@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import BackButton from '../components/ui/BackButton';
 import HospitalManager from '../features/hospitals/components/HospitalManager';
 import StateManager from '../features/stages/components/StateManager';
-import StagesManager from '../features/stages/components/StagesManager';
 
 
 const InfrastructurePage = () => {
@@ -20,10 +19,6 @@ const InfrastructurePage = () => {
             <section className="space-y-4">
                 <StateManager />
             </section>
-            {/* قسم الستاجات والإجراءات
-            <section className="space-y-4">
-                <StagesManager />
-            </section> */}
         </div>
     );
 };

@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import axios from 'axios';
-import { Users, Calendar as CalendarIcon, QrCode, Loader2 } from 'lucide-react';
+import api from '../services/api';
+import { Users, Calendar as CalendarIcon, Loader2 } from 'lucide-react';
 import BackButton from '../components/ui/BackButton';
 import ShiftAttendanceTable from '../features/shifts/components/ShiftAttendanceTable';
-// 1. استيراد المكون الذي أنشأناه
-import ShiftQRGenerator from '../components/ui/ShiftQRGenerator';
 
 const ShiftsPage = () => {
     const { t, i18n } = useTranslation();
@@ -13,14 +11,8 @@ const ShiftsPage = () => {
 
     useEffect(() => {
         const fetchShiftsCount = async () => {
-            const token = localStorage.getItem('adminToken');
             try {
-                const response = await axios.get('https://anesthesia-gate.com/api/student/show/shift', {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/json'
-                    }
-                });
+                const response = await api.get('/student/show/shift');
                 const data = response.data?.data || [];
                 setShiftsCount(data.length);
             } catch (error) {

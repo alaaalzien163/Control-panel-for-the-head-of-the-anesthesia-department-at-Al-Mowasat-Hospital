@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../../services/api';
 import {
     LayoutDashboard, Users, ClipboardCheck, GraduationCap, Stethoscope,
     UserCircle, CalendarDays, FileText, PlusCircle, Settings, LogOut, X, Loader2, MessageSquareWarning
@@ -26,13 +26,10 @@ const Sidebar = ({ isOpen, onClose }) => {
     const [isLoggingOut, setIsLoggingOut] = useState(false);
 
     const handleLogout = async () => {
-        const token = localStorage.getItem('adminToken');
         setIsLoggingOut(true);
 
         try {
-            await axios.post('https://anesthesia-gate.com/api/logout', {}, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            await api.post('/logout', {});
         } catch (error) {
             console.error("Logout Error:", error);
         } finally {

@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
-import axios from 'axios';
+import api from '../services/api';
 import { Loader2, User, GraduationCap, ClipboardList, Stethoscope, CheckCircle2, XCircle, AlertCircle, Download } from 'lucide-react';
 import BackButton from '../components/ui/BackButton';
+import Card from '../components/ui/Card';
+import EmptyState from '../components/ui/EmptyState';
 import { downloadElementAsPdf } from '../utils/exportPdf';
 
 const StudentProgressPage = () => {
@@ -31,14 +33,8 @@ const StudentProgressPage = () => {
 
     useEffect(() => {
         const fetchProgress = async () => {
-            const token = localStorage.getItem('adminToken');
             try {
-                const response = await axios.get(`https://anesthesia-gate.com/api/student/${id}/progress`, {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/json'
-                    }
-                });
+                const response = await api.get(`/student/${id}/progress`);
                 if (response.data.status === "success") {
                     setProgress(response.data);
                 }
@@ -91,9 +87,9 @@ const StudentProgressPage = () => {
                     {t('students.loading_progress')}
                 </div>
             ) : !progress ? (
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-12 text-center">
-                    <p className="text-gray-400 dark:text-gray-500 text-sm font-medium">{t('students.no_progress')}</p>
-                </div>
+                <Card variant="surface">
+                    <EmptyState message={t('students.no_progress')} size="lg" />
+                </Card>
             ) : (
                 <div ref={reportRef}>
                     {/* بطاقة معلومات الطالب */}

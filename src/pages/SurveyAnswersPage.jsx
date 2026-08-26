@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import axios from 'axios';
+import api from '../services/api';
 import { Loader2, Eye, MessageSquareText } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BackButton from '../components/ui/BackButton';
+import Card from '../components/ui/Card';
+import EmptyState from '../components/ui/EmptyState';
 
 const SurveyAnswersPage = () => {
     const { t, i18n } = useTranslation();
@@ -13,14 +15,8 @@ const SurveyAnswersPage = () => {
 
     useEffect(() => {
         const fetchAnswers = async () => {
-            const token = localStorage.getItem('adminToken');
             try {
-                const response = await axios.get('https://anesthesia-gate.com/api/show/sruvy/answers', {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/json'
-                    }
-                });
+                const response = await api.get('/show/sruvy/answers');
 
                 const data = response.data?.data?.data || [];
                 if (Array.isArray(data)) {
@@ -61,10 +57,9 @@ const SurveyAnswersPage = () => {
                     {t('surveys.loading')}
                 </div>
             ) : surveys.length === 0 ? (
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-12 text-center">
-                    <MessageSquareText size={40} className="mx-auto text-gray-300 dark:text-gray-600 mb-3" />
-                    <p className="text-gray-400 dark:text-gray-500 text-sm font-medium">{t('surveys.no_answers')}</p>
-                </div>
+                <Card variant="surface">
+                    <EmptyState icon={MessageSquareText} message={t('surveys.no_answers')} size="lg" />
+                </Card>
             ) : (
                 <div className="grid gap-4 md:grid-cols-2">
                     {surveys.map((survey) => (

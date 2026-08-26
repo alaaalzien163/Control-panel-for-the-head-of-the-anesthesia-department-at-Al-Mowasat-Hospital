@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import axios from 'axios';
+import api from '../../../services/api';
 import { Users, UserCheck, GraduationCap, Loader2 } from 'lucide-react';
 import BackButton from '../../../components/ui/BackButton';
 
@@ -14,11 +14,8 @@ const StudentsOverview = () => {
 
     useEffect(() => {
         const fetchStats = async () => {
-            const token = localStorage.getItem('adminToken') || localStorage.getItem('token');
             try {
-                const response = await axios.get('https://anesthesia-gate.com/api/show/student/in/the/dashboard', {
-                    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
-                });
+                const response = await api.get('/show/student/in/the/dashboard');
                 if (response.data.status === "success") {
                     setTotalStudents(response.data.data ? response.data.data.length : 0);
                 }

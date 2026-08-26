@@ -1,12 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import axios from 'axios';
-import { Edit3, ArrowRight, Loader2, User } from 'lucide-react';
+import api from '../services/api';
+import { Edit3, ArrowRight, Loader2 } from 'lucide-react';
 import BackButton from '../components/ui/BackButton';
-import AuthImage from '../components/ui/AuthImage';
 import ProfileForm from '../features/profile/components/ProfileForm';
-
-const BASE_URL = 'https://anesthesia-gate.com';
 
 const ProfilePage = () => {
     const { t, i18n } = useTranslation();
@@ -14,12 +11,13 @@ const ProfilePage = () => {
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    // هل نجحنا في جلب ملف شخصي مرة واحدة على الأقل؟
+    // يفرّق بين "لا يوجد ملف بعد" و"المعرّف المخزّن أصبح خاطئاً".
+    const hadProfileRef = useRef(false);
 
     const fetchProfile = useCallback(async () => {
         // رابط /api/showAdminProfile/{id} يتطلب معرّف الملف الشخصي (profile.id)
         // وليس رقم المستخدم (user_id) وليس رقم التوكن.
-        // adminProfileId هو profile.id الحقيقي الذي يعيده السيرفر عند الإنشاء/التعديل
-        // أو عند تسجيل الدخول. لا نستخدم adminUserId هنا أبداً لأنه لا يساوي profile.id.
         const profileId = localStorage.getItem('adminProfileId');
         const token = localStorage.getItem('adminToken');
 
@@ -38,26 +36,28 @@ const ProfilePage = () => {
         setLoading(true);
         setError(null);
         try {
-            // نطلب الملف الشخصي بمعرّفه الصحيح profile.id
-            const response = await axios.get(`${BASE_URL}/api/showAdminProfile/${profileId}`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await api.get(`/showAdminProfile/${profileId}`);
+            const fetched = response.data?.data?.profile || null;
 
-            // التأكد من مسار البيانات الصحيح بناءً على رد البوست مان
-            if (response.data && response.data.data && response.data.data.profile) {
-                setProfile(response.data.data.profile);
-                // تحديث adminProfileId في حال أعاد السيرفر معرّفاً صحيحاً
-                if (response.data.data.profile.id) {
-                    localStorage.setItem('adminProfileId', response.data.data.profile.id);
+            if (fetched) {
+                hadProfileRef.current = true;
+                setProfile(fetched);
+                if (fetched.id) {
+                    localStorage.setItem('adminProfileId', fetched.id);
                 }
             } else {
                 setProfile(null);
             }
         } catch (err) {
             if (err.response?.status === 404) {
-                // إذا لم يوجد ملف شخصي لهذا الرقم، اجعل البروفايل null ليظهر فورم الإنشاء
-                // لا داعي لطباعة الخطأ في الكونسول لأن هذا السلوك متوقع
-                setProfile(null);
+                if (hadProfileRef.current) {
+                    // كان الملف موجوداً ثم صار الطلب يرجع 404: المعرّف المخزّن خاطئ.
+                    // لا نُفرغ البيانات لئلا تظهر واجهة الإنشاء فوق ملف موجود فعلاً على السيرفر.
+                    setError(t('profile.stale_id_error'));
+                } else {
+                    // لا يوجد ملف شخصي لهذا الحساب: هذا سلوك متوقع ويُظهر نموذج الإنشاء.
+                    setProfile(null);
+                }
             } else {
                 console.error('Fetch profile error:', err);
                 setError(t('profile.fetch_error'));
@@ -70,14 +70,12 @@ const ProfilePage = () => {
     useEffect(() => {
         fetchProfile();
     }, [fetchProfile]);
-    const handleSaveSuccess = (savedProfile) => {
+
+    // بعد الحفظ نعيد الجلب دائماً: السيرفر هو المصدر الوحيد للبيانات،
+    // ولا نعتمد على شكل رد الإنشاء/التعديل.
+    const handleSaveSuccess = () => {
         setIsEditMode(false);
-        // استخدم بيانات الملف التي أعادها السيرفر مباشرة (إن وُجدت)
-        if (savedProfile && (savedProfile.id || savedProfile.img || savedProfile.user_id)) {
-            setProfile(savedProfile);
-        } else {
-            fetchProfile();
-        }
+        fetchProfile();
     };
 
     if (loading) {
@@ -127,24 +125,19 @@ const ProfilePage = () => {
                     />
                 ) : (
                     <div className="bg-white dark:bg-gray-800 rounded-3xl p-10 shadow-sm border border-gray-50 dark:border-gray-700 flex flex-col items-center text-center">
-                        <div className="w-32 h-32 rounded-3xl rotate-3 bg-[#E9F3ED] dark:bg-green-900/30 flex items-center justify-center mb-6 overflow-hidden border-2 border-white dark:border-gray-800 shadow-md relative">
-                            <User size={48} className="text-[#5D8E74] dark:text-green-400 absolute" />
-                            {profile.img && (
-                                <img
-                                    src={`${BASE_URL}/storage/${profile.img}`}
-                                    className="-rotate-3 w-full h-full object-cover relative"
-                                    onError={(e) => {
-                                        e.target.style.display = 'none';
-                                    }}
-                                />
-                            )}
-                        </div>
                         <h3 className="text-xl font-bold text-[#3D4B63] dark:text-gray-100">
                             {profile.user?.Full_name || t('profile.no_name')}
                         </h3>
                         <p className="text-[#5D8E74] dark:text-green-400 font-medium text-sm mb-6">{t('profile.role')}</p>
 
                         <div className="grid grid-cols-2 gap-8 w-full max-w-2xl text-right">
+                            {/* رابط العرض لا يُعيد رقم الهاتف حالياً، فنُظهر الصف عند توفره فقط */}
+                            {profile.user?.phone_number && (
+                                <div className="space-y-1">
+                                    <p className="text-[10px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-wider">{t('profile.phone_number')}</p>
+                                    <p className="text-sm font-medium text-[#3D4B63] dark:text-gray-100" dir="ltr">{profile.user.phone_number}</p>
+                                </div>
+                            )}
                             <div className="space-y-1">
                                 <p className="text-[10px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-wider">{t('profile.user_number')}</p>
                                 <p className="text-sm font-medium text-[#3D4B63] dark:text-gray-100">{profile.user_id}</p>

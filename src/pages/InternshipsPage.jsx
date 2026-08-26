@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import axios from 'axios';
+import api from '../services/api';
 import { Loader2, Search, Stethoscope, Users, UserCheck, ClipboardList, ChevronDown, ChevronUp, Layers, Activity } from 'lucide-react';
 import BackButton from '../components/ui/BackButton';
 
@@ -13,16 +13,11 @@ const InternshipsPage = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [expandedStages, setExpandedStages] = useState({});
 
-    const getToken = () => localStorage.getItem('adminToken') || localStorage.getItem('token');
-
     const fetchStages = useCallback(async () => {
-        const token = getToken();
         setIsLoading(true);
         setError(null);
         try {
-            const response = await axios.get('https://anesthesia-gate.com/api/admin/stages/details', {
-                headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
-            });
+            const response = await api.get('/admin/stages/details');
             if (response.data.status === true) {
                 setStages(response.data.data);
             } else {
@@ -221,7 +216,7 @@ const InternshipsPage = () => {
                                                             <tr className="border-b border-gray-100 dark:border-gray-700">
                                                                 <th className="py-1.5 px-2 text-[10px] font-bold text-gray-400 dark:text-gray-500">{t('students.student_name')}</th>
                                                                 <th className="py-1.5 px-2 text-[10px] font-bold text-gray-400 dark:text-gray-500 text-center">{t('dashboard.complete')}</th>
-                                                                <th className="py-1.5 px-2 text-[10px] font-bold text-gray-400 dark:text-gray-500">{t('students.student_id')}</th>
+                                                                <th className="py-1.5 px-2 text-[10px] font-bold text-gray-400 dark:text-gray-500">{t('students.note')}</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody className="divide-y divide-gray-50 dark:divide-gray-700/50">

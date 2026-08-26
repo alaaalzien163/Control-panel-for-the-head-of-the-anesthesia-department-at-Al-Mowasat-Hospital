@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
-import axios from 'axios';
+import api from '../services/api';
 import { Loader2, MessageSquareText, BarChart3 } from 'lucide-react';
 import BackButton from '../components/ui/BackButton';
+import Card from '../components/ui/Card';
+import EmptyState from '../components/ui/EmptyState';
 
 const SurveyAnswersDetailPage = () => {
     const { t, i18n } = useTranslation();
@@ -14,14 +16,8 @@ const SurveyAnswersDetailPage = () => {
     useEffect(() => {
         const fetchSurvey = async () => {
             setIsLoading(true);
-            const token = localStorage.getItem('adminToken');
             try {
-                const response = await axios.get(`https://anesthesia-gate.com/api/admin/survey/${id}`, {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/json'
-                    }
-                });
+                const response = await api.get(`/admin/survey/${id}`);
                 setSurvey(response.data?.data || null);
             } catch (error) {
                 console.error("Error fetching survey:", error);
@@ -45,9 +41,9 @@ const SurveyAnswersDetailPage = () => {
         return (
             <div className="max-w-4xl mx-auto">
                 <BackButton to="/survey-answers" className="mb-3" />
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-12 text-center">
-                    <p className="text-gray-400 dark:text-gray-500 text-sm">{t('surveys.survey_not_found')}</p>
-                </div>
+                <Card variant="surface">
+                    <EmptyState message={t('surveys.survey_not_found')} size="lg" />
+                </Card>
             </div>
         );
     }
@@ -69,10 +65,9 @@ const SurveyAnswersDetailPage = () => {
             </div>
 
             {questions.length === 0 ? (
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-12 text-center">
-                    <MessageSquareText size={40} className="mx-auto text-gray-300 dark:text-gray-600 mb-3" />
-                    <p className="text-gray-400 dark:text-gray-500 text-sm font-medium">{t('surveys.no_questions')}</p>
-                </div>
+                <Card variant="surface">
+                    <EmptyState icon={MessageSquareText} message={t('surveys.no_questions')} size="lg" />
+                </Card>
             ) : (
                 <div className="space-y-6">
                     {questions.map((question) => {

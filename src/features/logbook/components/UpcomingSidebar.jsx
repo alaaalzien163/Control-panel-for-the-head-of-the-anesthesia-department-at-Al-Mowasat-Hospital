@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import axios from 'axios';
+import api from '../../../services/api';
 import { Calendar, MapPin, Loader2 } from 'lucide-react';
 
 const UpcomingSidebar = () => {
@@ -10,14 +10,8 @@ const UpcomingSidebar = () => {
 
     useEffect(() => {
         const fetchWorkshops = async () => {
-            const token = localStorage.getItem('adminToken');
             try {
-                const response = await axios.get('https://anesthesia-gate.com/api/show/workshop', {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/json'
-                    }
-                });
+                const response = await api.get('/show/workshop');
 
                 if (response.data.status === "success") {
                     // تخزين مصفوفة الورشات من السيرفر مرتبة من الأحدث إلى الأقدم

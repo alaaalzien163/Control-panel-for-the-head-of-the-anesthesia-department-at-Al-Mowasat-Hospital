@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../../../services/api';
 import { Mail, Lock, ChevronLeft, Loader2, Eye, EyeOff } from 'lucide-react';
 import Input from '../../../components/ui/Input';
 import Button from '../../../components/ui/Button';
@@ -24,7 +24,7 @@ const LoginForm = () => {
         setIsLoading(true);
 
         try {
-            const response = await axios.post('https://anesthesia-gate.com/api/loginAdmin', {
+            const response = await api.post('/loginAdmin', {
                 email: email,
                 password: password
             });
