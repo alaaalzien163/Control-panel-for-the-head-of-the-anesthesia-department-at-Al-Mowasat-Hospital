@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { Loader2, UserCheck, User } from 'lucide-react';
 import BackButton from '../../../components/ui/BackButton';
 import Table from '../../../components/ui/Table';
+import { useToast } from '../../../hooks/useToast';
 
 const StudentManagementTable = () => {
     const { t, i18n } = useTranslation();
+    const { showToast } = useToast();
     const [pendingRequests, setPendingRequests] = useState([]);
 
     const [loadingId, setLoadingId] = useState(null);
@@ -72,7 +74,7 @@ const StudentManagementTable = () => {
             }
         } catch (error) {
             console.error("خطأ في تحديث حساب الطالب:", error);
-            alert(t('students.update_fail'));
+            showToast(t('students.update_fail'), 'error');
         } finally {
             setLoadingId(null);
         }

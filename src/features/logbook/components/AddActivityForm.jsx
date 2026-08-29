@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next';
 import api from '../../../services/api';
 import Input from '../../../components/ui/Input';
 import Button from '../../../components/ui/Button';
+import { useToast } from '../../../hooks/useToast';
 
-const AddActivityForm = () => {
+const AddActivityForm = ({ onCreated }) => {
     const { t, i18n } = useTranslation();
+    const { showToast } = useToast();
     const [formData, setFormData] = useState({
         title: '',
         worksop_palce: '',
@@ -30,7 +32,7 @@ const AddActivityForm = () => {
         const token = localStorage.getItem('adminToken');
 
         if (!token) {
-            alert(t('logbook.no_token'));
+            showToast(t('logbook.no_token'), 'error');
             return;
         }
 
@@ -48,20 +50,22 @@ const AddActivityForm = () => {
             );
 
             if (response.data.status === "success") {
-                alert(t('logbook.success_message'));
+                showToast(t('logbook.success_message'), 'success');
                 setFormData({
                     title: '',
                     worksop_palce: '',
                     description: '',
                     workshop_date: ''
                 });
+                // نُبلّغ الصفحة الأم لتُحدّث قائمة الأنشطة بدون إعادة تحميل الصفحة
+                if (onCreated) onCreated();
             }
         } catch (error) {
             console.error("خطأ في إضافة النشاط:", error);
             if (error.response && error.response.status === 401) {
-                alert(t('logbook.session_expired'));
+                showToast(t('logbook.session_expired'), 'error');
             } else {
-                alert(error.response?.data?.message || t('logbook.server_error'));
+                showToast(error.response?.data?.message || t('logbook.server_error'), 'error');
             }
         } finally {
             setLoading(false);

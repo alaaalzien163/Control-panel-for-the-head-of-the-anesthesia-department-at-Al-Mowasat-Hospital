@@ -1,37 +1,39 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '../../../services/api';
 import { Calendar, MapPin, Loader2 } from 'lucide-react';
 
-const UpcomingSidebar = () => {
+// refreshKey: يتغيّر رقمه من الصفحة الأم بعد إضافة نشاط جديد، فيُعاد الجلب تلقائياً
+const UpcomingSidebar = ({ refreshKey = 0 }) => {
     const { t, i18n } = useTranslation();
     const [workshops, setWorkshops] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        const fetchWorkshops = async () => {
-            try {
-                const response = await api.get('/show/workshop');
+    const fetchWorkshops = useCallback(async () => {
+        try {
+            const response = await api.get('/show/workshop');
 
-                if (response.data.status === "success") {
-                    // تخزين مصفوفة الورشات من السيرفر مرتبة من الأحدث إلى الأقدم
-                    const list = response.data.data || [];
-                    const sorted = [...list].sort((a, b) => {
-                        const dateA = a.workshop_date ? new Date(a.workshop_date) : new Date(0);
-                        const dateB = b.workshop_date ? new Date(b.workshop_date) : new Date(0);
-                        return dateB - dateA;
-                    });
-                    setWorkshops(sorted);
-                }
-            } catch (error) {
-                console.error("Error fetching workshops:", error);
-            } finally {
-                setLoading(false);
+            if (response.data.status === "success") {
+                // تخزين مصفوفة الورشات من السيرفر مرتبة من الأحدث إلى الأقدم
+                const list = response.data.data || [];
+                const sorted = [...list].sort((a, b) => {
+                    const dateA = a.workshop_date ? new Date(a.workshop_date) : new Date(0);
+                    const dateB = b.workshop_date ? new Date(b.workshop_date) : new Date(0);
+                    return dateB - dateA;
+                });
+                setWorkshops(sorted);
             }
-        };
-
-        fetchWorkshops();
+        } catch (error) {
+            console.error("Error fetching workshops:", error);
+        } finally {
+            // مؤشر التحميل للمرة الأولى فقط، حتى لا تختفي القائمة عند كل تحديث
+            setLoading(false);
+        }
     }, []);
+
+    useEffect(() => {
+        fetchWorkshops();
+    }, [fetchWorkshops, refreshKey]);
 
     return (
         <div className="w-64 flex flex-col gap-4" dir={i18n.dir()}>

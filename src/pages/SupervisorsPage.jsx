@@ -16,6 +16,7 @@ const SupervisorsPage = () => {
 
     const fetchSupervisors = useCallback(async () => {
         setLoading(true);
+        setError(null); // مسح أي خطأ سابق حتى لا يبقى ظاهراً بعد نجاح التحديث
         try {
             const response = await api.get('/show/supervisore/account');
 
@@ -152,7 +153,7 @@ const SupervisorsPage = () => {
             <AddSupervisorModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
-                onSuccess={fetchSupervisors} // تحديث القائمة بعد الإضافة بنجاح
+                onRefresh={fetchSupervisors} // تحديث القائمة بعد الإضافة بنجاح
             />
         </div>
     );

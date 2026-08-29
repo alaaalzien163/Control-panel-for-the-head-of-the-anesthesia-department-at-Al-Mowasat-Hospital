@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BackButton from '../components/ui/BackButton';
 import AddActivityForm from '../features/logbook/components/AddActivityForm';
@@ -6,6 +6,9 @@ import UpcomingSidebar from '../features/logbook/components/UpcomingSidebar';
 
 const WorkshopsPage = () => {
     const { t } = useTranslation();
+    // يزداد بعد كل إضافة ناجحة ليُعيد الشريط الجانبي جلب القائمة بدون تحديث الصفحة
+    const [refreshKey, setRefreshKey] = useState(0);
+
     return (
         <div className="max-w-6xl mx-auto">
             <BackButton to="/dashboard" className="mb-3" />
@@ -15,8 +18,8 @@ const WorkshopsPage = () => {
 
             {/* المحتوى الرئيسي مقسم لعمودين كما في الصورة */}
             <div className="flex gap-8 items-start">
-                <AddActivityForm />
-                <UpcomingSidebar />
+                <AddActivityForm onCreated={() => setRefreshKey((key) => key + 1)} />
+                <UpcomingSidebar refreshKey={refreshKey} />
             </div>
         </div>
     );
